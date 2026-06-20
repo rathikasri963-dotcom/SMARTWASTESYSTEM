@@ -1,0 +1,146 @@
+Here is the full prompt from start to bottom:
+
+🗑️ EcoTrack — Smart Waste Segregation and Monitoring System
+What to Build
+A full-stack web dashboard for monitoring IoT-connected smart waste bins. The system tracks bin fill levels, waste types, collection schedules, and sends alerts — with a real GPS map showing bin locations across Tamil Nadu, India.
+
+Tech Stack
+Frontend: React, Vite, Tailwind CSS, Recharts, wouter, React Query
+Backend: Express 5, Node.js 24, TypeScript
+Database: PostgreSQL with Drizzle ORM
+API Design: Contract-first — OpenAPI YAML spec → Orval codegen → typed hooks + Zod validation
+Monorepo: pnpm workspaces
+Map: React Leaflet + OpenStreetMap (no paid API key needed)
+Auth: express-session (hardcoded credentials)
+Project Structure
+monorepo/
+├── artifacts/
+│   ├── api-server/         ← Express backend
+│   └── smart-waste/        ← React frontend
+├── lib/
+│   ├── api-spec/           ← openapi.yaml (source of truth)
+│   ├── api-client-react/   ← generated React Query hooks
+│   ├── api-zod/            ← generated Zod schemas
+│   └── db/                 ← Drizzle schema + migrations
+
+Database Tables
+bins — id, name, type (plastic/paper/metal/glass/organic/mixed), status (active/full/maintenance), fill_level (0–100), address, lat, lng, created_at
+
+classifications — id, waste_type, description, recyclable (bool), disposal_method, color_code
+
+schedules — id, bin_id, scheduled_date, status (pending/in-progress/completed), collector_name, notes
+
+notifications — id, bin_id, type (bin_full/maintenance/collection), message, is_read, created_at
+
+Seed Data — Tamil Nadu Bins
+Place 9 bins at these real GPS coordinates:
+
+Bin	Address	Lat	Lng
+Bin A1 - Plastic	Anna Salai, Chennai	13.0604	80.2496
+Bin B2 - Paper	T. Nagar, Chennai	13.0418	80.2341
+Bin C3 - Metal	Adyar, Chennai	13.0012	80.2565
+Bin D4 - Glass	Velachery, Chennai	12.9815	80.2180
+Bin E5 - Organic	Guindy, Chennai	13.0067	80.2206
+Bin F6 - Mixed	Egmore, Chennai	13.0799	80.2626
+Bin G7 - Plastic	Tambaram, Chennai	12.9249	80.1000
+Bin H8 - Organic	Porur, Chennai	13.0358	80.1567
+BIN HB29	Sathyamangalam, Erode	11.5039	77.2393
+Pages to Build
+1. Login Page
+
+Full-screen centered card with EcoTrack logo
+Username field + Password field + Sign In button
+Hardcoded credentials: username RATHI, password 12334
+Session-based auth via express-session using SESSION_SECRET env var
+All dashboard routes blocked until logged in (401 redirect to login)
+Wrong credentials show error message
+2. Dashboard
+
+Stat cards: Total Bins, Full Bins, Active Bins, Pending Collections, Recyclable Rate %
+Bar chart (Recharts) showing waste count by type
+Recent activity feed (last 5 notifications)
+3. Bins Management
+
+Table with all bins: name, type badge, fill level progress bar, status badge, address, actions
+Add bin dialog (form with all fields)
+Edit bin, Delete bin, Simulate fill-level update (random +5–15%)
+Filter by waste type and status
+4. Waste Classifications
+
+Card grid for each waste type (Plastic, Paper, Metal, Glass, Organic, Mixed)
+Each card: color icon, recyclable badge (green) or non-recyclable (red), disposal method description
+Search bar to filter cards
+5. Collection Schedules
+
+Table: bin name, scheduled date, collector name, status, notes, actions
+Add schedule dialog
+Mark as Completed or In-Progress buttons
+Delete schedule
+6. Locations Map
+
+Real Leaflet map centered on Tamil Nadu (fit bounds to all bins)
+Custom SVG circular bin markers: green (<60%), yellow (60–89%), red (≥90%), showing fill %
+Live blue GPS dot with accuracy circle showing user's current location
+Sidebar list of all bins sorted by distance from user
+Click marker → popup with bin name, address, fill level, status
+7. Notifications
+
+Alert feed: bin name, message, timestamp, type icon
+Mark individual notification as read
+Mark All as Read button
+Unread count badge in sidebar nav link
+Notifications auto-created on server when any bin crosses 90% fill
+IoT Auto-Fill Simulator
+Run a server-side setInterval every 45 seconds:
+
+Pick 40–80% of active bins at random
+Increase each selected bin's fill_level by 3–9%
+Cap at 100
+If fill_level crosses 90%, set status to full and insert a bin_full notification
+Log each tick with pino logger
+Start the simulator from index.ts on server boot.
+
+Auth Guard Middleware
+In Express, protect all routes except /api/healthz and /api/auth/*:
+
+if (!req.session.user) {
+  res.status(401).json({ error: "Unauthorized" });
+  return;
+}
+
+Frontend: on app load, call GET /api/auth/me. If 401 → show Login page. If 200 → show dashboard with user's displayName in sidebar.
+
+Sidebar Layout
+EcoTrack logo + app name at top
+Nav links: Dashboard, Bins, Classifications, Schedules, Locations, Notifications
+Notifications link shows unread count badge
+Bottom: user avatar (initials circle), display name, username, Sign Out button
+API Endpoints (OpenAPI spec)
+POST   /api/auth/login
+POST   /api/auth/logout
+GET    /api/auth/me
+GET    /api/bins
+POST   /api/bins
+GET    /api/bins/:id
+PUT    /api/bins/:id
+DELETE /api/bins/:id
+POST   /api/bins/:id/fill-level
+GET    /api/classifications
+POST   /api/classifications
+DELETE /api/classifications/:id
+GET    /api/schedules
+POST   /api/schedules
+PUT    /api/schedules/:id
+DELETE /api/schedules/:id
+GET    /api/notifications
+POST   /api/notifications/:id/read
+POST   /api/notifications/read-all   ← MUST be registered BEFORE /:id/read
+GET    /api/dashboard/stats
+
+Key Rules
+After any OpenAPI spec change → run codegen before touching routes or frontend
+read-all notifications route MUST be defined before /:id/read in Express router
+Never call service ports directly — always go through the shared proxy at localhost:80
+Use pnpm --filter @workspace/<name> run dev to run individual packages, never pnpm dev at root
+All timestamps stored as timezone-aware PostgreSQL timestamps
+Use pnpm --filter @workspace/db run push to apply schema changes

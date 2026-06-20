@@ -3,13 +3,26 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: EcoTrack Smart Waste Segregation and Monitoring API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: bins
+    description: Waste bin management
+  - name: classifications
+    description: Waste classifications
+  - name: schedules
+    description: Collection schedules
+  - name: notifications
+    description: Notifications
+  - name: dashboard
+    description: Dashboard statistics
+
 paths:
   /healthz:
     get:
@@ -24,6 +37,342 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Unauthorized
+
+  /bins:
+    get:
+      operationId: getBins
+      tags: [bins]
+      summary: List all bins
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of bins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bin"
+    post:
+      operationId: createBin
+      tags: [bins]
+      summary: Create a bin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BinInput"
+      responses:
+        "201":
+          description: Created bin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bin"
+
+  /bins/{id}:
+    get:
+      operationId: getBin
+      tags: [bins]
+      summary: Get a bin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bin"
+        "404":
+          description: Not found
+    put:
+      operationId: updateBin
+      tags: [bins]
+      summary: Update a bin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BinUpdate"
+      responses:
+        "200":
+          description: Updated bin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bin"
+    delete:
+      operationId: deleteBin
+      tags: [bins]
+      summary: Delete a bin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /bins/{id}/fill-level:
+    post:
+      operationId: simulateFillLevel
+      tags: [bins]
+      summary: Simulate fill level update (random +5-15%)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated bin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bin"
+
+  /classifications:
+    get:
+      operationId: getClassifications
+      tags: [classifications]
+      summary: List waste classifications
+      responses:
+        "200":
+          description: List of classifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Classification"
+    post:
+      operationId: createClassification
+      tags: [classifications]
+      summary: Create a waste classification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassificationInput"
+      responses:
+        "201":
+          description: Created classification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Classification"
+
+  /classifications/{id}:
+    delete:
+      operationId: deleteClassification
+      tags: [classifications]
+      summary: Delete a classification
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /schedules:
+    get:
+      operationId: getSchedules
+      tags: [schedules]
+      summary: List collection schedules
+      responses:
+        "200":
+          description: List of schedules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Schedule"
+    post:
+      operationId: createSchedule
+      tags: [schedules]
+      summary: Create a schedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleInput"
+      responses:
+        "201":
+          description: Created schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Schedule"
+
+  /schedules/{id}:
+    put:
+      operationId: updateSchedule
+      tags: [schedules]
+      summary: Update a schedule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleUpdate"
+      responses:
+        "200":
+          description: Updated schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Schedule"
+    delete:
+      operationId: deleteSchedule
+      tags: [schedules]
+      summary: Delete a schedule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /notifications:
+    get:
+      operationId: getNotifications
+      tags: [notifications]
+      summary: List notifications
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: All marked as read
+
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +383,227 @@ components:
       required:
         - status
 
+    LoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    AuthUser:
+      type: object
+      required: [username, displayName]
+      properties:
+        username:
+          type: string
+        displayName:
+          type: string
+
+    Bin:
+      type: object
+      required: [id, name, type, status, fillLevel, address, lat, lng, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [plastic, paper, metal, glass, organic, mixed]
+        status:
+          type: string
+          enum: [active, full, maintenance]
+        fillLevel:
+          type: integer
+          minimum: 0
+          maximum: 100
+        address:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        createdAt:
+          type: string
+
+    BinInput:
+      type: object
+      required: [name, type, status, fillLevel, address, lat, lng]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [plastic, paper, metal, glass, organic, mixed]
+        status:
+          type: string
+          enum: [active, full, maintenance]
+        fillLevel:
+          type: integer
+          minimum: 0
+          maximum: 100
+        address:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+
+    BinUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [plastic, paper, metal, glass, organic, mixed]
+        status:
+          type: string
+          enum: [active, full, maintenance]
+        fillLevel:
+          type: integer
+          minimum: 0
+          maximum: 100
+        address:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+
+    Classification:
+      type: object
+      required: [id, wasteType, description, recyclable, disposalMethod, colorCode]
+      properties:
+        id:
+          type: integer
+        wasteType:
+          type: string
+        description:
+          type: string
+        recyclable:
+          type: boolean
+        disposalMethod:
+          type: string
+        colorCode:
+          type: string
+
+    ClassificationInput:
+      type: object
+      required: [wasteType, description, recyclable, disposalMethod, colorCode]
+      properties:
+        wasteType:
+          type: string
+        description:
+          type: string
+        recyclable:
+          type: boolean
+        disposalMethod:
+          type: string
+        colorCode:
+          type: string
+
+    Schedule:
+      type: object
+      required: [id, binId, scheduledDate, status, collectorName]
+      properties:
+        id:
+          type: integer
+        binId:
+          type: integer
+        binName:
+          type: ["string", "null"]
+        scheduledDate:
+          type: string
+        status:
+          type: string
+          enum: [pending, in-progress, completed]
+        collectorName:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    ScheduleInput:
+      type: object
+      required: [binId, scheduledDate, status, collectorName]
+      properties:
+        binId:
+          type: integer
+        scheduledDate:
+          type: string
+        status:
+          type: string
+          enum: [pending, in-progress, completed]
+        collectorName:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    ScheduleUpdate:
+      type: object
+      properties:
+        binId:
+          type: integer
+        scheduledDate:
+          type: string
+        status:
+          type: string
+          enum: [pending, in-progress, completed]
+        collectorName:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    Notification:
+      type: object
+      required: [id, binId, type, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        binId:
+          type: ["integer", "null"]
+        binName:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [bin_full, maintenance, collection]
+        message:
+          type: string
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+
+    DashboardStats:
+      type: object
+      required: [totalBins, fullBins, activeBins, pendingCollections, recyclableRate, wasteByType, recentNotifications]
+      properties:
+        totalBins:
+          type: integer
+        fullBins:
+          type: integer
+        activeBins:
+          type: integer
+        pendingCollections:
+          type: integer
+        recyclableRate:
+          type: number
+        wasteByType:
+          type: array
+          items:
+            $ref: "#/components/schemas/WasteTypeCount"
+        recentNotifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+
+    WasteTypeCount:
+      type: object
+      required: [type, count]
+      properties:
+        type:
+          type: string
+        count:
+          type: integer
