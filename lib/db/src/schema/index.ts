@@ -14,7 +14,12 @@ export const binsTable = pgTable("bins", {
   type: wasteTypeEnum("type").notNull(),
   category: wasteCategoryEnum("category").notNull().default("recyclable"),
   status: binStatusEnum("status").notNull().default("active"),
+  // Overall fill level (max of the three compartments)
   fillLevel: integer("fill_level").notNull().default(0),
+  // Three separate compartment fill levels
+  recyclableFill: integer("recyclable_fill").notNull().default(0),
+  biodegradableFill: integer("biodegradable_fill").notNull().default(0),
+  nonBiodegradableFill: integer("non_biodegradable_fill").notNull().default(0),
   address: text("address").notNull(),
   lat: real("lat").notNull(),
   lng: real("lng").notNull(),

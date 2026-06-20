@@ -403,7 +403,7 @@ components:
 
     Bin:
       type: object
-      required: [id, name, type, category, status, fillLevel, address, lat, lng, createdAt]
+      required: [id, name, type, category, status, fillLevel, recyclableFill, biodegradableFill, nonBiodegradableFill, address, lat, lng, createdAt]
       properties:
         id:
           type: integer
@@ -422,6 +422,19 @@ components:
           type: integer
           minimum: 0
           maximum: 100
+          description: Max of the three compartment levels (overall fullness)
+        recyclableFill:
+          type: integer
+          minimum: 0
+          maximum: 100
+        biodegradableFill:
+          type: integer
+          minimum: 0
+          maximum: 100
+        nonBiodegradableFill:
+          type: integer
+          minimum: 0
+          maximum: 100
         address:
           type: string
         lat:
@@ -433,7 +446,7 @@ components:
 
     BinInput:
       type: object
-      required: [name, type, category, status, fillLevel, address, lat, lng]
+      required: [name, type, category, status, fillLevel, recyclableFill, biodegradableFill, nonBiodegradableFill, address, lat, lng]
       properties:
         name:
           type: string
@@ -447,6 +460,18 @@ components:
           type: string
           enum: [active, full, maintenance]
         fillLevel:
+          type: integer
+          minimum: 0
+          maximum: 100
+        recyclableFill:
+          type: integer
+          minimum: 0
+          maximum: 100
+        biodegradableFill:
+          type: integer
+          minimum: 0
+          maximum: 100
+        nonBiodegradableFill:
           type: integer
           minimum: 0
           maximum: 100
@@ -472,6 +497,18 @@ components:
           type: string
           enum: [active, full, maintenance]
         fillLevel:
+          type: integer
+          minimum: 0
+          maximum: 100
+        recyclableFill:
+          type: integer
+          minimum: 0
+          maximum: 100
+        biodegradableFill:
+          type: integer
+          minimum: 0
+          maximum: 100
+        nonBiodegradableFill:
           type: integer
           minimum: 0
           maximum: 100

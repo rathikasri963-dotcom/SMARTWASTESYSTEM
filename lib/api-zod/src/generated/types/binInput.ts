@@ -19,6 +19,21 @@ export interface BinInput {
      * @maximum 100
      */
   fillLevel: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  recyclableFill: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  biodegradableFill: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  nonBiodegradableFill: number;
   address: string;
   lat: number;
   lng: number;

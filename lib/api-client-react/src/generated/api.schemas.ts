@@ -56,10 +56,26 @@ export interface Bin {
   category: BinCategory;
   status: BinStatus;
   /**
+     * Max of the three compartment levels (overall fullness)
      * @minimum 0
      * @maximum 100
      */
   fillLevel: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  recyclableFill: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  biodegradableFill: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  nonBiodegradableFill: number;
   address: string;
   lat: number;
   lng: number;
@@ -106,6 +122,21 @@ export interface BinInput {
      * @maximum 100
      */
   fillLevel: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  recyclableFill: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  biodegradableFill: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  nonBiodegradableFill: number;
   address: string;
   lat: number;
   lng: number;
@@ -151,6 +182,21 @@ export interface BinUpdate {
      * @maximum 100
      */
   fillLevel?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  recyclableFill?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  biodegradableFill?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  nonBiodegradableFill?: number;
   address?: string;
   lat?: number;
   lng?: number;

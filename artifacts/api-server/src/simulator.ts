@@ -1,75 +1,71 @@
 import { db, binsTable, notificationsTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { logger } from "./lib/logger";
 
 export function startSimulator() {
   let tickCount = 0;
 
+  // Every 20 seconds: fill each compartment independently
   setInterval(async () => {
     tickCount++;
     try {
       const bins = await db.select().from(binsTable).where(eq(binsTable.status, "active"));
       if (bins.length === 0) return;
 
-      const fraction = 0.4 + Math.random() * 0.4; // 40–80%
+      const fraction = 0.4 + Math.random() * 0.4;
       const count = Math.max(1, Math.round(bins.length * fraction));
       const shuffled = [...bins].sort(() => Math.random() - 0.5).slice(0, count);
 
-      let notified = 0;
+      let alerts = 0;
       for (const bin of shuffled) {
-        const increase = Math.floor(Math.random() * 7) + 3; // 3–9
-        const newLevel = Math.min(100, bin.fillLevel + increase);
-        const wasFull = bin.fillLevel >= 90;
-        const isNowFull = newLevel >= 90;
+        // Each compartment fills at a different rate reflecting real waste generation patterns
+        const rInc = Math.floor(Math.random() * 7) + 2;   // recyclable: 2–8%
+        const bInc = Math.floor(Math.random() * 5) + 1;   // biodegradable: 1–5%
+        const nInc = Math.floor(Math.random() * 4) + 1;   // non-biodegradable: 1–4%
 
-        await db
-          .update(binsTable)
-          .set({ fillLevel: newLevel, status: isNowFull ? "full" : "active" })
+        const rf = Math.min(100, bin.recyclableFill + rInc);
+        const bf = Math.min(100, bin.biodegradableFill + bInc);
+        const nf = Math.min(100, bin.nonBiodegradableFill + nInc);
+        const overall = Math.max(rf, bf, nf);
+        const wasFull = bin.fillLevel >= 90;
+        const isNowFull = overall >= 90;
+
+        await db.update(binsTable)
+          .set({ recyclableFill: rf, biodegradableFill: bf, nonBiodegradableFill: nf, fillLevel: overall, status: isNowFull ? "full" : "active" })
           .where(eq(binsTable.id, bin.id));
 
         if (!wasFull && isNowFull) {
           await db.insert(notificationsTable).values({
-            binId: bin.id,
-            type: "bin_full",
-            message: `Bin "${bin.name}" crossed 90% capacity (${newLevel}%). Immediate collection required.`,
+            binId: bin.id, type: "bin_full",
+            message: `Bin "${bin.name}" crossed 90% capacity (R:${rf}% B:${bf}% N:${nf}%). Immediate collection required.`,
             isRead: false,
           });
-          notified++;
+          alerts++;
         }
       }
-
-      logger.info({ tick: tickCount, updated: shuffled.length, total: bins.length, alerts: notified }, "IoT simulator tick");
+      logger.info({ tick: tickCount, updated: shuffled.length, total: bins.length, alerts }, "IoT simulator tick");
     } catch (err) {
       logger.error({ err }, "Simulator tick error");
     }
-  }, 20_000); // every 20 seconds — fast enough to see live changes without hardware
+  }, 20_000);
 
-  // Also reset full bins that have been "collected" every 3 minutes
+  // Every 3 minutes: reset ~30% of full bins (simulates collection trucks)
   setInterval(async () => {
     try {
       const fullBins = await db.select().from(binsTable).where(eq(binsTable.status, "full"));
       if (fullBins.length === 0) return;
-
-      // Reset ~30% of full bins to simulate collection
-      const toReset = fullBins
-        .sort(() => Math.random() - 0.5)
-        .slice(0, Math.max(1, Math.round(fullBins.length * 0.3)));
-
+      const toReset = fullBins.sort(() => Math.random() - 0.5).slice(0, Math.max(1, Math.round(fullBins.length * 0.3)));
       for (const bin of toReset) {
-        const resetLevel = Math.floor(Math.random() * 20) + 5; // 5–25%
-        await db
-          .update(binsTable)
-          .set({ fillLevel: resetLevel, status: "active" })
+        const resetLevel = Math.floor(Math.random() * 15) + 3;
+        await db.update(binsTable)
+          .set({ recyclableFill: resetLevel, biodegradableFill: Math.floor(resetLevel * 0.6), nonBiodegradableFill: Math.floor(resetLevel * 0.4), fillLevel: resetLevel, status: "active" })
           .where(eq(binsTable.id, bin.id));
-
         await db.insert(notificationsTable).values({
-          binId: bin.id,
-          type: "collection",
-          message: `Bin "${bin.name}" has been collected and reset to ${resetLevel}% capacity.`,
+          binId: bin.id, type: "collection",
+          message: `Bin "${bin.name}" collected and reset to ${resetLevel}% capacity.`,
           isRead: false,
         });
       }
-
       logger.info({ reset: toReset.length }, "Collection simulator: bins reset");
     } catch (err) {
       logger.error({ err }, "Collection reset error");

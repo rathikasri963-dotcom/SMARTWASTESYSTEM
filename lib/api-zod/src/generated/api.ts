@@ -51,6 +51,15 @@ export const GetBinsQueryParams = zod.object({
 export const getBinsResponseFillLevelMin = 0;
 export const getBinsResponseFillLevelMax = 100;
 
+export const getBinsResponseRecyclableFillMin = 0;
+export const getBinsResponseRecyclableFillMax = 100;
+
+export const getBinsResponseBiodegradableFillMin = 0;
+export const getBinsResponseBiodegradableFillMax = 100;
+
+export const getBinsResponseNonBiodegradableFillMin = 0;
+export const getBinsResponseNonBiodegradableFillMax = 100;
+
 
 
 export const GetBinsResponseItem = zod.object({
@@ -59,7 +68,10 @@ export const GetBinsResponseItem = zod.object({
   "type": zod.enum(['plastic', 'paper', 'metal', 'glass', 'organic', 'mixed']),
   "category": zod.enum(['biodegradable', 'non-biodegradable', 'recyclable']),
   "status": zod.enum(['active', 'full', 'maintenance']),
-  "fillLevel": zod.number().min(getBinsResponseFillLevelMin).max(getBinsResponseFillLevelMax),
+  "fillLevel": zod.number().min(getBinsResponseFillLevelMin).max(getBinsResponseFillLevelMax).describe('Max of the three compartment levels (overall fullness)'),
+  "recyclableFill": zod.number().min(getBinsResponseRecyclableFillMin).max(getBinsResponseRecyclableFillMax),
+  "biodegradableFill": zod.number().min(getBinsResponseBiodegradableFillMin).max(getBinsResponseBiodegradableFillMax),
+  "nonBiodegradableFill": zod.number().min(getBinsResponseNonBiodegradableFillMin).max(getBinsResponseNonBiodegradableFillMax),
   "address": zod.string(),
   "lat": zod.number(),
   "lng": zod.number(),
@@ -74,6 +86,15 @@ export const GetBinsResponse = zod.array(GetBinsResponseItem)
 export const createBinBodyFillLevelMin = 0;
 export const createBinBodyFillLevelMax = 100;
 
+export const createBinBodyRecyclableFillMin = 0;
+export const createBinBodyRecyclableFillMax = 100;
+
+export const createBinBodyBiodegradableFillMin = 0;
+export const createBinBodyBiodegradableFillMax = 100;
+
+export const createBinBodyNonBiodegradableFillMin = 0;
+export const createBinBodyNonBiodegradableFillMax = 100;
+
 
 
 export const CreateBinBody = zod.object({
@@ -82,6 +103,9 @@ export const CreateBinBody = zod.object({
   "category": zod.enum(['biodegradable', 'non-biodegradable', 'recyclable']),
   "status": zod.enum(['active', 'full', 'maintenance']),
   "fillLevel": zod.number().min(createBinBodyFillLevelMin).max(createBinBodyFillLevelMax),
+  "recyclableFill": zod.number().min(createBinBodyRecyclableFillMin).max(createBinBodyRecyclableFillMax),
+  "biodegradableFill": zod.number().min(createBinBodyBiodegradableFillMin).max(createBinBodyBiodegradableFillMax),
+  "nonBiodegradableFill": zod.number().min(createBinBodyNonBiodegradableFillMin).max(createBinBodyNonBiodegradableFillMax),
   "address": zod.string(),
   "lat": zod.number(),
   "lng": zod.number()
@@ -98,6 +122,15 @@ export const GetBinParams = zod.object({
 export const getBinResponseFillLevelMin = 0;
 export const getBinResponseFillLevelMax = 100;
 
+export const getBinResponseRecyclableFillMin = 0;
+export const getBinResponseRecyclableFillMax = 100;
+
+export const getBinResponseBiodegradableFillMin = 0;
+export const getBinResponseBiodegradableFillMax = 100;
+
+export const getBinResponseNonBiodegradableFillMin = 0;
+export const getBinResponseNonBiodegradableFillMax = 100;
+
 
 
 export const GetBinResponse = zod.object({
@@ -106,7 +139,10 @@ export const GetBinResponse = zod.object({
   "type": zod.enum(['plastic', 'paper', 'metal', 'glass', 'organic', 'mixed']),
   "category": zod.enum(['biodegradable', 'non-biodegradable', 'recyclable']),
   "status": zod.enum(['active', 'full', 'maintenance']),
-  "fillLevel": zod.number().min(getBinResponseFillLevelMin).max(getBinResponseFillLevelMax),
+  "fillLevel": zod.number().min(getBinResponseFillLevelMin).max(getBinResponseFillLevelMax).describe('Max of the three compartment levels (overall fullness)'),
+  "recyclableFill": zod.number().min(getBinResponseRecyclableFillMin).max(getBinResponseRecyclableFillMax),
+  "biodegradableFill": zod.number().min(getBinResponseBiodegradableFillMin).max(getBinResponseBiodegradableFillMax),
+  "nonBiodegradableFill": zod.number().min(getBinResponseNonBiodegradableFillMin).max(getBinResponseNonBiodegradableFillMax),
   "address": zod.string(),
   "lat": zod.number(),
   "lng": zod.number(),
@@ -124,6 +160,15 @@ export const UpdateBinParams = zod.object({
 export const updateBinBodyFillLevelMin = 0;
 export const updateBinBodyFillLevelMax = 100;
 
+export const updateBinBodyRecyclableFillMin = 0;
+export const updateBinBodyRecyclableFillMax = 100;
+
+export const updateBinBodyBiodegradableFillMin = 0;
+export const updateBinBodyBiodegradableFillMax = 100;
+
+export const updateBinBodyNonBiodegradableFillMin = 0;
+export const updateBinBodyNonBiodegradableFillMax = 100;
+
 
 
 export const UpdateBinBody = zod.object({
@@ -132,6 +177,9 @@ export const UpdateBinBody = zod.object({
   "category": zod.enum(['biodegradable', 'non-biodegradable', 'recyclable']).optional(),
   "status": zod.enum(['active', 'full', 'maintenance']).optional(),
   "fillLevel": zod.number().min(updateBinBodyFillLevelMin).max(updateBinBodyFillLevelMax).optional(),
+  "recyclableFill": zod.number().min(updateBinBodyRecyclableFillMin).max(updateBinBodyRecyclableFillMax).optional(),
+  "biodegradableFill": zod.number().min(updateBinBodyBiodegradableFillMin).max(updateBinBodyBiodegradableFillMax).optional(),
+  "nonBiodegradableFill": zod.number().min(updateBinBodyNonBiodegradableFillMin).max(updateBinBodyNonBiodegradableFillMax).optional(),
   "address": zod.string().optional(),
   "lat": zod.number().optional(),
   "lng": zod.number().optional()
@@ -139,6 +187,15 @@ export const UpdateBinBody = zod.object({
 
 export const updateBinResponseFillLevelMin = 0;
 export const updateBinResponseFillLevelMax = 100;
+
+export const updateBinResponseRecyclableFillMin = 0;
+export const updateBinResponseRecyclableFillMax = 100;
+
+export const updateBinResponseBiodegradableFillMin = 0;
+export const updateBinResponseBiodegradableFillMax = 100;
+
+export const updateBinResponseNonBiodegradableFillMin = 0;
+export const updateBinResponseNonBiodegradableFillMax = 100;
 
 
 
@@ -148,7 +205,10 @@ export const UpdateBinResponse = zod.object({
   "type": zod.enum(['plastic', 'paper', 'metal', 'glass', 'organic', 'mixed']),
   "category": zod.enum(['biodegradable', 'non-biodegradable', 'recyclable']),
   "status": zod.enum(['active', 'full', 'maintenance']),
-  "fillLevel": zod.number().min(updateBinResponseFillLevelMin).max(updateBinResponseFillLevelMax),
+  "fillLevel": zod.number().min(updateBinResponseFillLevelMin).max(updateBinResponseFillLevelMax).describe('Max of the three compartment levels (overall fullness)'),
+  "recyclableFill": zod.number().min(updateBinResponseRecyclableFillMin).max(updateBinResponseRecyclableFillMax),
+  "biodegradableFill": zod.number().min(updateBinResponseBiodegradableFillMin).max(updateBinResponseBiodegradableFillMax),
+  "nonBiodegradableFill": zod.number().min(updateBinResponseNonBiodegradableFillMin).max(updateBinResponseNonBiodegradableFillMax),
   "address": zod.string(),
   "lat": zod.number(),
   "lng": zod.number(),
@@ -174,6 +234,15 @@ export const SimulateFillLevelParams = zod.object({
 export const simulateFillLevelResponseFillLevelMin = 0;
 export const simulateFillLevelResponseFillLevelMax = 100;
 
+export const simulateFillLevelResponseRecyclableFillMin = 0;
+export const simulateFillLevelResponseRecyclableFillMax = 100;
+
+export const simulateFillLevelResponseBiodegradableFillMin = 0;
+export const simulateFillLevelResponseBiodegradableFillMax = 100;
+
+export const simulateFillLevelResponseNonBiodegradableFillMin = 0;
+export const simulateFillLevelResponseNonBiodegradableFillMax = 100;
+
 
 
 export const SimulateFillLevelResponse = zod.object({
@@ -182,7 +251,10 @@ export const SimulateFillLevelResponse = zod.object({
   "type": zod.enum(['plastic', 'paper', 'metal', 'glass', 'organic', 'mixed']),
   "category": zod.enum(['biodegradable', 'non-biodegradable', 'recyclable']),
   "status": zod.enum(['active', 'full', 'maintenance']),
-  "fillLevel": zod.number().min(simulateFillLevelResponseFillLevelMin).max(simulateFillLevelResponseFillLevelMax),
+  "fillLevel": zod.number().min(simulateFillLevelResponseFillLevelMin).max(simulateFillLevelResponseFillLevelMax).describe('Max of the three compartment levels (overall fullness)'),
+  "recyclableFill": zod.number().min(simulateFillLevelResponseRecyclableFillMin).max(simulateFillLevelResponseRecyclableFillMax),
+  "biodegradableFill": zod.number().min(simulateFillLevelResponseBiodegradableFillMin).max(simulateFillLevelResponseBiodegradableFillMax),
+  "nonBiodegradableFill": zod.number().min(simulateFillLevelResponseNonBiodegradableFillMin).max(simulateFillLevelResponseNonBiodegradableFillMax),
   "address": zod.string(),
   "lat": zod.number(),
   "lng": zod.number(),
