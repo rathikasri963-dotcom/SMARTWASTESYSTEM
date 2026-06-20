@@ -1,1 +1,1 @@
-# Smart Waste System
+# Smart Waste System Project
