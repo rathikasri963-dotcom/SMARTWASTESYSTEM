@@ -8,12 +8,15 @@
 
 export * from './authUser';
 export * from './bin';
+export * from './binCategory';
 export * from './binInput';
+export * from './binInputCategory';
 export * from './binInputStatus';
 export * from './binInputType';
 export * from './binStatus';
 export * from './binType';
 export * from './binUpdate';
+export * from './binUpdateCategory';
 export * from './binUpdateStatus';
 export * from './binUpdateType';
 export * from './classification';

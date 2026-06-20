@@ -6,18 +6,19 @@ import { logger } from "../lib/logger";
 const router = Router();
 
 router.get("/bins", async (req, res) => {
-  const { type, status } = req.query as { type?: string; status?: string };
+  const { type, status, category } = req.query as { type?: string; status?: string; category?: string };
   const conditions = [];
   if (type) conditions.push(eq(binsTable.type, type as any));
   if (status) conditions.push(eq(binsTable.status, status as any));
+  if (category) conditions.push(eq(binsTable.category, category as any));
 
   const bins = await db.select().from(binsTable).where(conditions.length > 0 ? and(...conditions) : undefined).orderBy(binsTable.id);
   res.json(bins.map(formatBin));
 });
 
 router.post("/bins", async (req, res) => {
-  const { name, type, status, fillLevel, address, lat, lng } = req.body;
-  const [bin] = await db.insert(binsTable).values({ name, type, status, fillLevel, address, lat, lng }).returning();
+  const { name, type, category, status, fillLevel, address, lat, lng } = req.body;
+  const [bin] = await db.insert(binsTable).values({ name, type, category, status, fillLevel, address, lat, lng }).returning();
   res.status(201).json(formatBin(bin));
 });
 
@@ -30,10 +31,11 @@ router.get("/bins/:id", async (req, res) => {
 
 router.put("/bins/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const { name, type, status, fillLevel, address, lat, lng } = req.body;
+  const { name, type, category, status, fillLevel, address, lat, lng } = req.body;
   const updates: Record<string, unknown> = {};
   if (name !== undefined) updates.name = name;
   if (type !== undefined) updates.type = type;
+  if (category !== undefined) updates.category = category;
   if (status !== undefined) updates.status = status;
   if (fillLevel !== undefined) updates.fillLevel = fillLevel;
   if (address !== undefined) updates.address = address;
@@ -56,7 +58,7 @@ router.post("/bins/:id/fill-level", async (req, res) => {
   const [bin] = await db.select().from(binsTable).where(eq(binsTable.id, id));
   if (!bin) { res.status(404).json({ error: "Bin not found" }); return; }
 
-  const increase = Math.floor(Math.random() * 11) + 5; // 5-15
+  const increase = Math.floor(Math.random() * 11) + 5;
   const newLevel = Math.min(100, bin.fillLevel + increase);
   const newStatus = newLevel >= 90 ? "full" : bin.status === "full" && newLevel < 90 ? "active" : bin.status;
 
@@ -80,6 +82,7 @@ function formatBin(bin: typeof binsTable.$inferSelect) {
     id: bin.id,
     name: bin.name,
     type: bin.type,
+    category: bin.category,
     status: bin.status,
     fillLevel: bin.fillLevel,
     address: bin.address,

@@ -1,0 +1,1 @@
+- [Session setup](session-setup.md) — connect-pg-simple needs the sessions table created manually; credentials:include required in customFetch.

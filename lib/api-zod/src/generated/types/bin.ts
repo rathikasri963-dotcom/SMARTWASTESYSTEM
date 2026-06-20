@@ -5,6 +5,7 @@
  * EcoTrack Smart Waste Segregation and Monitoring API
  * OpenAPI spec version: 0.1.0
  */
+import type { BinCategory } from './binCategory';
 import type { BinStatus } from './binStatus';
 import type { BinType } from './binType';
 
@@ -12,6 +13,7 @@ export interface Bin {
   id: number;
   name: string;
   type: BinType;
+  category: BinCategory;
   status: BinStatus;
   /**
      * @minimum 0

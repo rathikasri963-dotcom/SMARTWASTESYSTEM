@@ -6,11 +6,13 @@ export const wasteTypeEnum = pgEnum("waste_type", ["plastic", "paper", "metal", 
 export const binStatusEnum = pgEnum("bin_status", ["active", "full", "maintenance"]);
 export const scheduleStatusEnum = pgEnum("schedule_status", ["pending", "in-progress", "completed"]);
 export const notificationTypeEnum = pgEnum("notification_type", ["bin_full", "maintenance", "collection"]);
+export const wasteCategoryEnum = pgEnum("waste_category", ["biodegradable", "non-biodegradable", "recyclable"]);
 
 export const binsTable = pgTable("bins", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   type: wasteTypeEnum("type").notNull(),
+  category: wasteCategoryEnum("category").notNull().default("recyclable"),
   status: binStatusEnum("status").notNull().default("active"),
   fillLevel: integer("fill_level").notNull().default(0),
   address: text("address").notNull(),

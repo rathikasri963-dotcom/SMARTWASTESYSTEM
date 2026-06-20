@@ -31,6 +31,15 @@ export const BinType = {
   mixed: 'mixed',
 } as const;
 
+export type BinCategory = typeof BinCategory[keyof typeof BinCategory];
+
+
+export const BinCategory = {
+  biodegradable: 'biodegradable',
+  'non-biodegradable': 'non-biodegradable',
+  recyclable: 'recyclable',
+} as const;
+
 export type BinStatus = typeof BinStatus[keyof typeof BinStatus];
 
 
@@ -44,6 +53,7 @@ export interface Bin {
   id: number;
   name: string;
   type: BinType;
+  category: BinCategory;
   status: BinStatus;
   /**
      * @minimum 0
@@ -68,6 +78,15 @@ export const BinInputType = {
   mixed: 'mixed',
 } as const;
 
+export type BinInputCategory = typeof BinInputCategory[keyof typeof BinInputCategory];
+
+
+export const BinInputCategory = {
+  biodegradable: 'biodegradable',
+  'non-biodegradable': 'non-biodegradable',
+  recyclable: 'recyclable',
+} as const;
+
 export type BinInputStatus = typeof BinInputStatus[keyof typeof BinInputStatus];
 
 
@@ -80,6 +99,7 @@ export const BinInputStatus = {
 export interface BinInput {
   name: string;
   type: BinInputType;
+  category: BinInputCategory;
   status: BinInputStatus;
   /**
      * @minimum 0
@@ -103,6 +123,15 @@ export const BinUpdateType = {
   mixed: 'mixed',
 } as const;
 
+export type BinUpdateCategory = typeof BinUpdateCategory[keyof typeof BinUpdateCategory];
+
+
+export const BinUpdateCategory = {
+  biodegradable: 'biodegradable',
+  'non-biodegradable': 'non-biodegradable',
+  recyclable: 'recyclable',
+} as const;
+
 export type BinUpdateStatus = typeof BinUpdateStatus[keyof typeof BinUpdateStatus];
 
 
@@ -115,6 +144,7 @@ export const BinUpdateStatus = {
 export interface BinUpdate {
   name?: string;
   type?: BinUpdateType;
+  category?: BinUpdateCategory;
   status?: BinUpdateStatus;
   /**
      * @minimum 0

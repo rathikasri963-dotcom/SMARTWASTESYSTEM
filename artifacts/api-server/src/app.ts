@@ -44,7 +44,6 @@ app.use(
     store: new PgSession({
       conString: process.env.DATABASE_URL,
       tableName: "sessions",
-      createTableIfMissing: true,
     }),
     secret: process.env.SESSION_SECRET ?? "ecotrack-dev-secret",
     resave: false,

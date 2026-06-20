@@ -403,7 +403,7 @@ components:
 
     Bin:
       type: object
-      required: [id, name, type, status, fillLevel, address, lat, lng, createdAt]
+      required: [id, name, type, category, status, fillLevel, address, lat, lng, createdAt]
       properties:
         id:
           type: integer
@@ -412,6 +412,9 @@ components:
         type:
           type: string
           enum: [plastic, paper, metal, glass, organic, mixed]
+        category:
+          type: string
+          enum: [biodegradable, non-biodegradable, recyclable]
         status:
           type: string
           enum: [active, full, maintenance]
@@ -430,13 +433,16 @@ components:
 
     BinInput:
       type: object
-      required: [name, type, status, fillLevel, address, lat, lng]
+      required: [name, type, category, status, fillLevel, address, lat, lng]
       properties:
         name:
           type: string
         type:
           type: string
           enum: [plastic, paper, metal, glass, organic, mixed]
+        category:
+          type: string
+          enum: [biodegradable, non-biodegradable, recyclable]
         status:
           type: string
           enum: [active, full, maintenance]
@@ -459,6 +465,9 @@ components:
         type:
           type: string
           enum: [plastic, paper, metal, glass, organic, mixed]
+        category:
+          type: string
+          enum: [biodegradable, non-biodegradable, recyclable]
         status:
           type: string
           enum: [active, full, maintenance]

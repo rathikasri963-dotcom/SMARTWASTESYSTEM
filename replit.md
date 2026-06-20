@@ -61,6 +61,9 @@ _Populate as you build — explicit user instructions worth remembering across s
 - `read-all` notifications route MUST be defined before `/:id/read` in Express router
 - Never call service ports directly — always go through the shared proxy at localhost:80
 - Leaflet CSS must be imported: `import 'leaflet/dist/leaflet.css'`
+- The `sessions` table must exist in Postgres for `connect-pg-simple` to work. If sessions break, run: `CREATE TABLE IF NOT EXISTS sessions (sid varchar NOT NULL COLLATE "default", sess json NOT NULL, expire timestamp(6) NOT NULL, CONSTRAINT session_pkey PRIMARY KEY (sid) NOT DEFERRABLE INITIALLY IMMEDIATE) WITH (OIDS=FALSE); CREATE INDEX IF NOT EXISTS IDX_session_expire ON sessions (expire);`
+- `credentials: "include"` is required in `customFetch` (lib/api-client-react/src/custom-fetch.ts) so session cookies are sent with every API request from the browser
+- Bins have a `category` field: `biodegradable` (organic), `recyclable` (plastic/paper/metal/glass), `non-biodegradable` (mixed)
 
 ## Pointers
 
